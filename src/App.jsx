@@ -12,17 +12,49 @@ import {
   AlertCircle,
   CheckCircle,
   Clock,
-  Anchor
+  Anchor,
+  LogOut,
+  Globe
 } from 'lucide-react'
 import './App.css'
 import VesselTracking from './components/VesselTracking.jsx'
 import MaintenanceManager from './components/MaintenanceManager.jsx'
 import ServiceRequests from './components/ServiceRequests.jsx'
+import Login from './components/Login.jsx'
+import VesselOwnerDashboard from './components/VesselOwnerDashboard.jsx'
+import PortsOverview from './components/PortsOverview.jsx'
+import CommercialVesselTracking from './components/CommercialVesselTracking.jsx'
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [userType, setUserType] = useState(null)
+  const [userEmail, setUserEmail] = useState('')
   const [selectedPort, setSelectedPort] = useState('barra-de-navidad')
   const [activeTab, setActiveTab] = useState('overview')
 
+  const handleLogin = (type, email) => {
+    setUserType(type)
+    setUserEmail(email)
+    setIsLoggedIn(true)
+  }
+
+  const handleLogout = () => {
+    setIsLoggedIn(false)
+    setUserType(null)
+    setUserEmail('')
+  }
+
+  // If not logged in, show login page
+  if (!isLoggedIn) {
+    return <Login onLogin={handleLogin} />
+  }
+
+  // If logged in as vessel owner, show owner dashboard
+  if (userType === 'owner') {
+    return <VesselOwnerDashboard userEmail={userEmail} onLogout={handleLogout} />
+  }
+
+  // If logged in as admin, show admin dashboard
   const ports = [
     { id: 'barra-de-navidad', name: 'Barra de Navidad', vessels: 12, active: 8 },
     { id: 'puerto-vallarta', name: 'Puerto Vallarta', vessels: 24, active: 18 },
@@ -77,10 +109,20 @@ function App() {
                 <p className="text-sm text-slate-600">Multi-Port Management Platform</p>
               </div>
             </div>
-            <Badge variant="outline" className="px-3 py-1">
-              <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
-              System Online
-            </Badge>
+            <div className="flex items-center gap-4">
+              <div className="text-right mr-2">
+                <p className="text-sm font-medium text-slate-900">Administrator</p>
+                <p className="text-xs text-slate-600">{userEmail}</p>
+              </div>
+              <Badge variant="outline" className="px-3 py-1">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                System Online
+              </Badge>
+              <Button variant="outline" size="sm" onClick={handleLogout} className="gap-2">
+                <LogOut className="w-4 h-4" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -127,6 +169,14 @@ function App() {
             <TabsTrigger value="requests" className="gap-2">
               <AlertCircle className="w-4 h-4" />
               Service Requests
+            </TabsTrigger>
+            <TabsTrigger value="ports" className="gap-2">
+              <Globe className="w-4 h-4" />
+              Ports Info
+            </TabsTrigger>
+            <TabsTrigger value="commercial" className="gap-2">
+              <Ship className="w-4 h-4" />
+              Commercial Tracking
             </TabsTrigger>
           </TabsList>
 
@@ -229,6 +279,16 @@ function App() {
           {/* Service Requests Tab */}
           <TabsContent value="requests">
             <ServiceRequests port={selectedPort} />
+          </TabsContent>
+
+          {/* Ports Overview Tab */}
+          <TabsContent value="ports">
+            <PortsOverview />
+          </TabsContent>
+
+          {/* Commercial Vessel Tracking Tab */}
+          <TabsContent value="commercial">
+            <CommercialVesselTracking />
           </TabsContent>
         </Tabs>
       </main>
